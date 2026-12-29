@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Railway 多账号切换助手</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Ambient atmospheric layers -->
+    <div class="ambient-glow" aria-hidden="true"></div>
+    <div class="dot-grid" aria-hidden="true"></div>
+
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M5 9.2H18.4" stroke="url(#rw-grad-1)" stroke-width="2.1" stroke-linecap="round" />
+            <path d="M14.7 5.6L18.7 9.2L14.7 12.8" stroke="url(#rw-grad-1)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M19 15.2H5.6" stroke="url(#rw-grad-2)" stroke-width="2.1" stroke-linecap="round" />
+            <path d="M9.3 11.6L5.3 15.2L9.3 18.8" stroke="url(#rw-grad-2)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+            <defs>
+              <linearGradient id="rw-grad-1" x1="5" y1="9" x2="19" y2="9" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#8B5CF6" />
+                <stop offset="1" stop-color="#E0D2FF" />
+              </linearGradient>
+              <linearGradient id="rw-grad-2" x1="19" y1="15" x2="5" y2="15" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#60A5FA" />
+                <stop offset="1" stop-color="#A78BFA" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title-row">
+            <h1>Railway 账号切换</h1>
+            <span id="account-count-badge" class="count-badge">0</span>
+          </div>
+          <p class="brand-subtitle">多账号本地安全管理</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="btn-refresh" class="icon-btn" type="button" title="刷新当前状态" aria-label="刷新当前状态">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+            <polyline points="21 3 21 9 15 9" />
+          </svg>
+        </button>
+        <button id="btn-open-railway" class="icon-btn" type="button" title="打开 Railway Dashboard" aria-label="打开 Railway Dashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 4h6v6" />
+            <path d="M10 14L20 4" />
+            <path d="M18 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5" />
+          </svg>
+        </button>
+        <button id="btn-open-settings" class="icon-btn" type="button" title="设置与备份" aria-label="设置与备份">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main View -->
+    <main class="main-content">
+      <!-- Current Session Hero Card -->
+      <section id="session-card" class="session-card" aria-live="polite"></section>
+
+      <!-- Unsaved Switch Guard Banner -->
+      <section id="switch-guard" class="switch-guard hidden" role="alert">
+        <div class="switch-guard-text">
+          <svg class="guard-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 9v4" />
+            <path d="M12 17h.01" />
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+          </svg>
+          <div>
+            <strong>当前登录账号尚未保存</strong>
+            <p id="switch-guard-desc">直接切换会覆盖当前浏览器登录态，建议先保存后再切换。</p>
+          </div>
+        </div>
+        <div class="switch-guard-actions">
+          <button id="btn-guard-save-switch" class="btn btn-primary btn-xs" type="button">先保存再切换</button>
+          <button id="btn-guard-force-switch" class="btn btn-warning btn-xs" type="button">直接切换</button>
+          <button id="btn-guard-cancel" class="btn btn-ghost btn-xs" type="button">取消</button>
+        </div>
+      </section>
+
+      <!-- Quick Toolbar -->
+      <div class="toolbar">
+        <button id="btn-add-account" class="btn-add-account" type="button" title="仅清理本地 Cookie，不会退出原账号服务端会话">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <line x1="19" y1="8" x2="19" y2="14" />
+            <line x1="22" y1="11" x2="16" y2="11" />
+          </svg>
+          <span>添加新账号</span>
+        </button>
+
+        <div id="search-wrap" class="search-wrap hidden">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+          <input id="search-input" type="search" placeholder="搜索别名 / 邮箱 / 备注" autocomplete="off" />
+        </div>
+      </div>
+
+      <!-- Saved Accounts Section -->
+      <section class="accounts-section">
+        <div class="section-heading">
+          <span>已保存账号</span>
+          <span class="section-hint">点击「切换」即刻换号</span>
+        </div>
+        <div id="accounts-list" class="accounts-list"></div>
+      </section>
+    </main>
+
+    <!-- Footer subtle tip -->
+    <footer class="app-footer">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+        <path d="M9 12l2 2 4-4" />
+      </svg>
+      <span>凭证仅隔离存于本机 · 新增账号不会退出原会话</span>
+    </footer>
+
+    <!-- Edit Account Sheet -->
+    <div id="edit-modal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="edit-modal-title">
+      <div class="sheet">
+        <div class="sheet-header">
+          <h2 id="edit-modal-title">编辑账号信息</h2>
+          <button id="btn-close-edit" class="icon-btn icon-btn-sm" type="button" aria-label="关闭">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+
+        <form id="edit-form" class="sheet-body">
+          <div class="edit-preview">
+            <div id="edit-avatar-preview" class="avatar avatar-lg"></div>
+            <div class="edit-preview-meta">
+              <div id="edit-preview-title" class="edit-preview-name">账号</div>
+              <div id="edit-preview-email" class="edit-preview-email"></div>
+            </div>
+          </div>
+
+          <label class="field">
+            <span class="field-label">自定义别名</span>
+            <input id="edit-alias" class="input" type="text" maxlength="40" placeholder="例如：生产主号 / 个人测试号" />
+          </label>
+
+          <label class="field">
+            <span class="field-label">备注标签</span>
+            <input id="edit-note" class="input" type="text" maxlength="60" placeholder="例如：Pro Plan · 团队 A" />
+          </label>
+
+          <div class="field">
+            <span class="field-label">标识颜色</span>
+            <div id="color-swatches" class="color-swatches"></div>
+          </div>
+
+          <div class="sheet-footer">
+            <button id="btn-cancel-edit" class="btn btn-ghost" type="button">取消</button>
+            <button class="btn btn-primary" type="submit">保存修改</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Settings & Backup Slide-over -->
+    <aside id="settings-panel" class="panel-overlay hidden" aria-label="设置与备份">
+      <div class="panel-header">
+        <button id="btn-close-settings" class="icon-btn icon-btn-sm" type="button" aria-label="返回">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+        </button>
+        <h2>设置与备份</h2>
+      </div>
+
+      <div class="panel-body">
+        <div class="panel-card">
+          <div class="panel-card-title">切换行为</div>
+
+          <label class="toggle-row">
+            <div class="toggle-text">
+              <span class="toggle-title">切换后自动跳转 Dashboard</span>
+              <span class="toggle-desc">避免停留在旧账号的项目链接上出现无权限</span>
+            </div>
+            <input id="setting-redirect" class="toggle-input" type="checkbox" />
+            <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+          </label>
+
+          <label class="toggle-row">
+            <div class="toggle-text">
+              <span class="toggle-title">切换前自动同步最新 Cookie</span>
+              <span class="toggle-desc">保留 Railway 自动轮换后的最新会话凭证</span>
+            </div>
+            <input id="setting-autosync" class="toggle-input" type="checkbox" />
+            <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+          </label>
+
+          <label class="toggle-row">
+            <div class="toggle-text">
+              <span class="toggle-title">同步 localStorage 状态</span>
+              <span class="toggle-desc">切号时同步或清理前端界面缓存</span>
+            </div>
+            <input id="setting-localstorage" class="toggle-input" type="checkbox" />
+            <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+          </label>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-card-title">备份与迁移</div>
+          <p class="backup-notice">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            </svg>
+            <span>导出文件包含登录 Cookie 凭证，请妥善保管，切勿上传公开仓库或发送他人。</span>
+          </p>
+          <div class="backup-actions">
+            <button id="btn-export" class="btn btn-secondary" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              <span>导出 JSON</span>
+            </button>
+            <button id="btn-import" class="btn btn-secondary" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
+              </svg>
+              <span>导入 JSON</span>
+            </button>
+            <input id="import-file-input" class="sr-only" type="file" accept="application/json,.json" />
+          </div>
+        </div>
+
+        <div class="panel-card panel-card-danger">
+          <div class="panel-card-title">本地会话工具</div>
+          <p class="danger-desc">仅清空当前浏览器的 Railway 本地 Cookie，不会使已保存账号在服务端失效。</p>
+          <div id="clear-session-area">
+            <button id="btn-clear-session" class="btn btn-danger-ghost" type="button">仅清理当前浏览器登录态</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Toast -->
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  </div>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

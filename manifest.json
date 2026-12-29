@@ -1,0 +1,38 @@
+{
+  "manifest_version": 3,
+  "name": "Railway 多账号切换助手",
+  "version": "1.0.0",
+  "description": "安全管理并一键切换多个 Railway (railway.com) 账号，支持自动识别账号信息、安全新增账号与无感切号。",
+  "permissions": [
+    "cookies",
+    "storage",
+    "tabs",
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://railway.com/*",
+    "https://*.railway.com/*",
+    "https://railway.app/*",
+    "https://*.railway.app/*"
+  ],
+  "background": {
+    "service_worker": "src/background/service-worker.js",
+    "type": "module"
+  },
+  "action": {
+    "default_popup": "src/popup/popup.html",
+    "default_title": "Railway 多账号切换",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}
